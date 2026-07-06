@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#16261f">
+<title>Paradise Run · Command Center</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,500;9..144,700;9..144,900&family=DM+Sans:wght@400;500;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--cypress:#16261f;--cypress2:#1e332b;--cypress3:#2a463a;--plum:#5b3a56;--plum2:#8a5a82;--salmon:#e8927c;--salmon2:#f3b3a2;--cream:#f2ead9;--dim:#cfc6b2;--ink:#0e1a14;--line:rgba(242,234,217,.16);--mono:'DM Mono',monospace}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{background:var(--cypress);color:var(--cream);font-family:'DM Sans',sans-serif;line-height:1.55;font-size:16px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* NOW bar */
+#nowbar{background:linear-gradient(90deg,var(--plum),var(--cypress3));padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;font-family:var(--mono);font-size:12px;letter-spacing:.06em}
+#nowbar b{color:var(--salmon2);font-size:15px}
+#nowbar .lbl{color:var(--dim);font-size:10px;letter-spacing:.18em;text-transform:uppercase;display:block}
+
+header{padding:26px 20px 18px;text-align:center;background:radial-gradient(120% 90% at 50% -10%,rgba(138,90,130,.35),transparent 60%),linear-gradient(180deg,var(--ink),var(--cypress));border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--mono);font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:var(--salmon)}
+h1{font-family:'Fraunces',serif;font-weight:900;font-size:clamp(36px,10vw,58px);line-height:.95;margin:8px 0 4px}
+h1 em{font-style:italic;font-weight:300;color:var(--salmon2)}
+.sub{color:var(--dim);font-size:13px}
+
+nav{position:sticky;top:0;z-index:50;background:rgba(14,26,20,.95);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;overflow-x:auto;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:none;border:none;color:var(--dim);font-family:'DM Sans',sans-serif;font-weight:700;font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;padding:14px 14px;cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--salmon);border-bottom-color:var(--salmon)}
+nav button:focus-visible{outline:2px solid var(--salmon);outline-offset:-2px}
+
+main{max-width:760px;margin:0 auto;padding:22px 14px 90px}
+section{display:none}section.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+.sec-title{font-family:'Fraunces',serif;font-weight:700;font-size:26px;margin:6px 0 4px}
+.sec-note{color:var(--dim);font-size:13.5px;margin-bottom:18px}
+
+/* route */
+.day{position:relative;margin:0 0 28px;padding-left:32px}
+.day::before{content:"";position:absolute;left:11px;top:44px;bottom:-28px;width:2px;background:var(--line)}
+.day:last-child::before{display:none}
+.day.today{outline:1px solid var(--salmon);outline-offset:10px;border-radius:4px}
+.marker{position:absolute;left:0;top:6px;width:24px;height:24px;border-radius:50%;background:var(--cypress3);border:2px solid var(--salmon);font-family:var(--mono);font-size:11px;display:flex;align-items:center;justify-content:center;color:var(--salmon2)}
+.day-head h2{font-family:'Fraunces',serif;font-size:21px;font-weight:700}
+.day-head .meta{font-family:var(--mono);font-size:11px;color:var(--salmon);letter-spacing:.08em;margin:3px 0 2px}
+.day-head p{color:var(--dim);font-size:13.5px;margin:5px 0 10px}
+.daybtns{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.stop{background:var(--cypress2);border:1px solid var(--line);border-radius:12px;margin-bottom:9px;overflow:hidden}
+.stop-head{width:100%;display:flex;align-items:center;gap:9px;padding:12px 13px;background:none;border:none;color:var(--cream);text-align:left;cursor:pointer;font-family:'DM Sans',sans-serif}
+.stop-head .nm{font-weight:700;font-size:14.5px;flex:1}
+.stop-head .wx{font-family:var(--mono);font-size:11px;color:var(--salmon2);white-space:nowrap}
+.stop-head .tw{color:var(--salmon);transition:transform .25s;font-size:11px}
+.stop.open .tw{transform:rotate(90deg)}
+.stop-body{display:none;padding:0 13px 13px;font-size:13.5px;color:var(--dim)}
+.stop.open .stop-body{display:block}
+.gps{font-family:var(--mono);font-size:11.5px;color:var(--plum2);display:block;margin-top:7px}
+.acts{display:flex;gap:7px;margin-top:11px;flex-wrap:wrap}
+.abtn{display:inline-block;text-decoration:none;font-family:'DM Sans',sans-serif;font-weight:700;font-size:12px;padding:8px 14px;border-radius:999px;border:1px solid var(--salmon);color:var(--salmon2);background:none;cursor:pointer}
+.abtn.solid{background:var(--salmon);color:var(--ink);border-color:var(--salmon)}
+.abtn.dim{border-color:var(--line);color:var(--dim)}
+.wxline{font-family:var(--mono);font-size:11.5px;color:var(--salmon2);margin-top:8px}
+.warn{background:rgba(232,146,124,.08);border:1px solid rgba(232,146,124,.35);border-radius:12px;padding:13px;font-size:13.5px;margin:12px 0}
+.warn b{color:var(--salmon2)}
+
+/* todos */
+.todo-day{margin-bottom:22px}
+.todo-day h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:8px}
+.todo-add{display:flex;gap:7px;margin-bottom:9px}
+.todo-add input{flex:1;background:var(--cypress2);border:1px solid var(--line);border-radius:10px;padding:11px 12px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:14px}
+.todo-add input:focus{outline:1px solid var(--salmon)}
+.todo-add button{background:var(--salmon);border:none;border-radius:10px;color:var(--ink);font-weight:700;padding:0 16px;cursor:pointer;font-size:20px}
+.todo-item{display:flex;gap:10px;align-items:center;background:var(--cypress2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;font-size:14px}
+.todo-item input{accent-color:var(--salmon);width:18px;height:18px;flex:none}
+.todo-item.done span{text-decoration:line-through;opacity:.5}
+.todo-item span{flex:1}
+.todo-item .del{background:none;border:none;color:var(--dim);cursor:pointer;font-size:16px;padding:2px 6px}
+
+/* weather tab */
+.wxcard{background:var(--cypress2);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.wxcard .place b{display:block;font-size:15px}
+.wxcard .place span{font-family:var(--mono);font-size:10.5px;color:var(--dim);letter-spacing:.08em}
+.wxcard .temp{font-family:'Fraunces',serif;font-size:30px;font-weight:700;color:var(--salmon2);text-align:right;line-height:1}
+.wxcard .temp small{display:block;font-family:var(--mono);font-size:10.5px;color:var(--dim);margin-top:5px;font-weight:400}
+
+/* hunt / bingo (same as dossier) */
+.hunt-group{margin-bottom:24px}
+.hunt-group h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:3px}
+.hunt-group .hg-sub{font-size:12.5px;color:var(--dim);margin-bottom:10px}
+.hunt{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hunt button{background:var(--cypress2);border:1px solid var(--line);border-radius:12px;padding:12px 10px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:13px;text-align:left;cursor:pointer;display:flex;gap:8px;align-items:flex-start;min-height:60px}
+.hunt button .ic{font-size:18px;line-height:1}
+.hunt button.found{background:var(--plum);border-color:var(--plum2)}
+.hunt button.found::after{content:"✓";margin-left:auto;color:var(--salmon2);font-weight:700}
+.hunt-score{font-family:var(--mono);font-size:11.5px;color:var(--salmon);margin-top:9px;letter-spacing:.1em}
+.board-wrap{margin-bottom:30px}
+.board-wrap h3{font-family:'Fraunces',serif;font-size:18px;margin-bottom:2px}
+.board-wrap .b-sub{font-size:12.5px;color:var(--dim);margin-bottom:10px}
+.bingo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.bingo button{aspect-ratio:1;background:var(--cypress2);border:1px solid var(--line);border-radius:11px;color:var(--cream);font-family:'DM Sans',sans-serif;font-size:11px;line-height:1.2;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px}
+.bingo button .ic{font-size:20px}
+.bingo button.hit{background:var(--plum);border-color:var(--salmon)}
+.bingo.night button{background:#101826;border-color:rgba(180,200,255,.15)}
+.bingo.night button.hit{background:#2a3555;border-color:var(--salmon)}
+.bingo-msg{font-family:'Fraunces',serif;font-style:italic;color:var(--salmon2);font-size:15px;margin-top:9px;min-height:20px}
+
+/* log */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--salmon);text-align:left;padding:8px 7px;border-bottom:1px solid var(--salmon)}
+td{padding:10px 7px;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
+td:first-child{font-family:var(--mono);color:var(--cream);white-space:nowrap}
+td[contenteditable]{color:var(--cream)}
+td[contenteditable]:focus{outline:1px solid var(--salmon);border-radius:4px;background:rgba(232,146,124,.06)}
+.btn{background:var(--salmon);color:var(--ink);border:none;border-radius:999px;padding:11px 22px;font-weight:700;font-size:14px;cursor:pointer;margin-top:14px;font-family:'DM Sans',sans-serif}
+
+/* lifelines */
+.life{display:block;background:var(--cypress2);border:1px solid var(--line);border-radius:12px;padding:13px;margin-bottom:8px;text-decoration:none;color:var(--cream)}
+.life b{display:block;font-size:14.5px}.life span{font-size:12.5px;color:var(--dim)}
+.life .u{font-family:var(--mono);font-size:11.5px;color:var(--salmon);display:block;margin-top:4px}
+.phone{background:rgba(138,90,130,.15);border-color:rgba(138,90,130,.5)}
+
+@media (min-width:560px){.hunt{grid-template-columns:1fr 1fr 1fr}}
+@media print{nav,#nowbar,.btn,.acts,.daybtns{display:none}body{background:#fff;color:#111}section{display:block!important}.stop-body{display:block!important}td,th{color:#111;border-color:#999}}
+</style>
+</head>
+<body>
+
+<div id="nowbar">
+  <div><span class="lbl">Gate · Paradise MT</span><b id="cd">—</b></div>
+  <div style="text-align:right"><span class="lbl">Today</span><b id="today-lbl">—</b></div>
+</div>
+
+<header>
+  <div class="eyebrow">West Family Expedition · Live Command Center</div>
+  <h1>Paradise <em>Run</em></h1>
+  <div class="sub">Erwin, TN → Paradise, MT · Jul 7–10 · ~2,300 mi</div>
+</header>
+
+<nav id="nav">
+  <button class="on" data-t="route">Route</button>
+  <button data-t="todos">To-Dos</button>
+  <button data-t="wx">Weather</button>
+  <button data-t="hunt">Hunt</button>
+  <button data-t="bingo">Bingo</button>
+  <button data-t="log">Log</button>
+  <button data-t="life">Lifelines</button>
+</nav>
+
+<main>
+<section id="route" class="on"><div class="sec-title">The Route</div>
+<div class="sec-note">Every stop has one-tap <b>Navigate</b> (opens Google Maps driving directions), <b>Earth</b> (flies Google Earth to the spot), and a live temperature chip. Day buttons open the whole leg as a Google Maps route.</div>
+<div id="days"></div>
+</section>
+
+<section id="todos"><div class="sec-title">To-Dos</div>
+<div class="sec-note">Per-day lists plus a running general list. Saved on this phone — survives closing the browser.</div>
+<div id="todo-root"></div>
+</section>
+
+<section id="wx"><div class="sec-title">Live Weather</div>
+<div class="sec-note">Current conditions + today's high/low and rain chance at every anchor point. Pull-refresh: <button class="abtn" id="wx-refresh" style="padding:4px 12px">refresh</button></div>
+<div id="wx-root"></div>
+</section>
+
+<section id="hunt"><div class="sec-title">Scavenger Hunt</div>
+<div class="sec-note">Tap it when you spot it. First-spotter calls it out loud or it doesn't count. Progress saves.</div>
+<div id="hunt-root"></div>
+</section>
+
+<section id="bingo"><div class="sec-title">Bingo</div>
+<div class="sec-note">Four in a row. Winner picks the next snack stop. Boards save.</div>
+<div id="bingo-root"></div>
+</section>
+
+<section id="log"><div class="sec-title">Instructional-Day Log</div>
+<div class="sec-note">TN independent home school record (TCA §49-6-3050 · 4 hrs = 1 day). Tap any cell to edit — saves automatically. Print for the paper file.</div>
+<table id="logt">
+<thead><tr><th>Date</th><th>Location / Activity</th><th>Subjects</th><th>Hrs</th></tr></thead>
+<tbody>
+<tr><td>Jul 7</td><td contenteditable data-k="l1a">Land Between the Lakes elk &amp; bison prairie; Mississippi river towns, IL-3</td><td contenteditable data-k="l1b">Biology, geography, state history</td><td contenteditable data-k="l1c">4</td></tr>
+<tr><td>Jul 8</td><td contenteditable data-k="l2a">Great River Road: Piasa Bird, Hannibal (Twain), Effigy Mounds NM, Upper Mississippi gorge</td><td contenteditable data-k="l2b">Literature, archaeology, Indigenous studies, geology, Junior Ranger</td><td contenteditable data-k="l2c">6</td></tr>
+<tr><td>Jul 9</td><td contenteditable data-k="l3a">Walnut Grove &amp; Ingalls Homestead (living history); Missouri River; Badlands sunset + dark-sky astronomy</td><td contenteditable data-k="l3b">American history, economics, geology, astronomy, Junior Ranger</td><td contenteditable data-k="l3c">7</td></tr>
+<tr><td>Jul 10</td><td contenteditable data-k="l4a">Spearfish Canyon hydrology; Bighorn Mtns alpine crossing; Medicine Wheel National Historic Landmark</td><td contenteditable data-k="l4b">Earth science, Indigenous studies, geography, ethics</td><td contenteditable data-k="l4c">6</td></tr>
+</tbody></table>
+<button class="btn" onclick="window.print()">Print the log</button>
+</section>
+
+<section id="life"><div class="sec-title">Lifelines</div>
+<div class="sec-note">Dial <b style="color:var(--salmon2)">511</b> in any state for road conditions; <b style="color:var(--salmon2)">911</b> everywhere.</div>
+<a class="life phone" href="tel:911"><b>Emergency — 911</b><span>Coverage gaps: Bighorn summit, West River US-14, MT-135 gorge.</span></a>
+<a class="life phone" href="tel:511"><b>Road conditions — 511</b><span>MN · SD · WY · MT closures, construction, pass status.</span></a>
+<a class="life" href="https://www.511mt.net" target="_blank" rel="noopener"><b>Montana 511 / MDT</b><span>Statewide roads for the night run.</span><span class="u">511mt.net</span></a>
+<a class="life" href="https://sd511.org" target="_blank" rel="noopener"><b>South Dakota 511</b><span>US-14 + Badlands corridor.</span><span class="u">sd511.org</span></a>
+<a class="life" href="https://www.wyoroad.info" target="_blank" rel="noopener"><b>Wyoming WYDOT</b><span>US-14A Bighorn crossing — check morning of Day 4.</span><span class="u">wyoroad.info</span></a>
+<a class="life" href="https://inciweb.wildfire.gov" target="_blank" rel="noopener"><b>InciWeb</b><span>Wildfires &amp; restrictions — check daily.</span><span class="u">inciweb.wildfire.gov</span></a>
+<a class="life" href="https://hab.mt.gov" target="_blank" rel="noopener"><b>Montana HAB map</b><span>Algal blooms — before any swim. Cold moving water only.</span><span class="u">hab.mt.gov</span></a>
+<a class="life" href="https://www.weather.gov" target="_blank" rel="noopener"><b>NWS forecasts</b><span>Afternoon storms: plains + Bighorn summit.</span><span class="u">weather.gov</span></a>
+<a class="life" href="https://www.nps.gov/badl" target="_blank" rel="noopener"><b>Badlands NP</b><span>Alerts, loop road, Junior Ranger.</span><span class="u">nps.gov/badl</span></a>
+<a class="life" href="https://www.nps.gov/efmo" target="_blank" rel="noopener"><b>Effigy Mounds NM</b><span>Hours, trails, ranger programs.</span><span class="u">nps.gov/efmo</span></a>
+<a class="life" href="https://www.ingallshomestead.com" target="_blank" rel="noopener"><b>Ingalls Homestead</b><span>Hours &amp; admission, De Smet SD.</span><span class="u">ingallshomestead.com</span></a>
+<a class="life" href="https://www.fs.usda.gov/bighorn" target="_blank" rel="noopener"><b>Bighorn National Forest</b><span>Medicine Wheel access, US-14A alerts.</span><span class="u">fs.usda.gov/bighorn</span></a>
+</section>
+</main>
+
+<script>
+/* ============ DATA ============ */
+const DAYS=[
+ {n:1,date:"2026-07-07",meta:"TUE JUL 7 · ~600 MI",title:"Escape the Interstate",blurb:"One paved tax — I-40 to Nashville — then two-lane the rest of the day.",
+  stops:[
+   {nm:"Erwin → Nashville (I-40)",lat:36.1451,lng:-82.4168,dur:"4.5 hr",body:"Leave at first light. The only truly ugly leg on the route — pay it in coffee-and-podcast mode."},
+   {nm:"Land Between the Lakes — The Trace",lat:36.7856,lng:-88.0703,dur:"1.5 hr",body:"Elk & Bison Prairie drive-through loop ($5/car) midway — first wildlife of the trip, kids never leave their seats."},
+   {nm:"IL-3 / Shawnee river bluffs",lat:37.9137,lng:-89.8221,dur:"2.5 hr",body:"Cross at Paducah, then two-lane under the bluffs past Chester (Popeye statue) and the French colonial towns."},
+   {nm:"Sleep: St. Louis area",lat:38.6270,lng:-90.1994,dur:"~8–9 PM",body:"East/north side positions the River Road at sunrise. Arch grounds free & glowing at night."}
+  ]},
+ {n:2,date:"2026-07-08",meta:"WED JUL 8 · ~450 MI · ZERO INTERSTATE",title:"The River Day",blurb:"Great River Road all day. The day the trip is for — bluffs build all afternoon and peak at golden hour.",
+  stops:[
+   {nm:"Alton → Grafton River Road",lat:38.9673,lng:-90.4299,dur:"45 min",body:"Cliffs hang directly over the road. Watch the rock face for the Piasa Bird — first hunt strike of the day."},
+   {nm:"Hannibal, MO",lat:39.7084,lng:-91.3585,dur:"1 hr stop",body:"Twain's actual town: whitewash fence, lighthouse stairs (free), riverfront picnic. Then US-61 north."},
+   {nm:"Dubuque, IA",lat:42.5006,lng:-90.6646,dur:"30 min",body:"Bluff country begins. Crew reset: Fenelon Place Elevator cable car up the bluff, tri-state view."},
+   {nm:"Effigy Mounds National Monument",lat:43.0891,lng:-91.1857,dur:"1.5 hr",body:"Bear & bird burial mounds on the bluff tops, free and uncrowded. Junior Ranger badges at the ranger station. Fire Point trail 2 mi RT."},
+   {nm:"THE GORGE: La Crescent → Winona",lat:44.0316,lng:-91.6519,dur:"golden hour",body:"Your stretch — 400-500 ft bluffs on BOTH sides, US-61 riding the waterline. Garvin Heights overlook to stand on top of it."},
+   {nm:"Sleep: Winona / La Crosse",lat:44.0500,lng:-91.6393,dur:"~9 PM",body:"Sleep in the gorge. Barge horns and river rail all night — free white noise."}
+  ]},
+ {n:3,date:"2026-07-09",meta:"THU JUL 9 · ~650 MI · US-14 ALL DAY",title:"The Laura Ingalls Line",blurb:"US-14 west across Minnesota and South Dakota — actual Little House country — ending in Badlands dark.",
+  stops:[
+   {nm:"Walnut Grove, MN",lat:44.2274,lng:-95.4692,dur:"30 min",body:"Plum Creek. The dugout site is north of town (small donation) — kids wade the creek itself."},
+   {nm:"De Smet, SD — Ingalls Homestead",lat:44.3872,lng:-97.5509,dur:"1.5–2 hr",body:"Hands-on: covered-wagon rides, hay-twisting, one-room schoolhouse, ponies. Best kid stop between river and mountains."},
+   {nm:"Pierre — Missouri River crossing",lat:44.3683,lng:-100.3510,dur:"fuel",body:"East River becomes West River — shortgrass and buttes. Fuel here; it thins out ahead."},
+   {nm:"Badlands loop at sunset (SD-240)",lat:43.8554,lng:-102.3397,dur:"1.5 hr",body:"Cactus Flat in, Wall out. Bighorn sheep on the road edges, prairie dog town. Stay for full dark — Night-Sky Bingo night."},
+   {nm:"Sleep: Wall / Buffalo Gap boondock",lat:43.8790,lng:-102.2270,dur:"free option",body:"Nomad View dispersed camping on the grassland rim — dark sky overhead. Wall has cheap beds if the crew needs walls."}
+  ]},
+ {n:4,date:"2026-07-10",meta:"FRI JUL 10 · ~750 MI · DAY MOUNTAINS, NIGHT HIGHWAY",title:"The Push",blurb:"Daylight for the two mountain crossings, night for the miles. Arrive Paradise ~1–3 AM.",
+  stops:[
+   {nm:"Spearfish Canyon (US-14A) sunrise",lat:44.4459,lng:-103.8760,dur:"45 min",body:"Best 20 two-lane miles in the Black Hills — Bridal Veil & Roughlock falls, limestone walls. Coffee in Spearfish."},
+   {nm:"US-14A Bighorns + Medicine Wheel",lat:44.8262,lng:-107.9219,dur:"2.5 hr",body:"Climb to ~10,000 ft from Ranchester. The 80-spoke sacred circle is a ~1.5 mi walk in: quiet voices, stay on the path, leave the offerings. Descent opens the whole basin below."},
+   {nm:"Lovell → Billings, dinner",lat:45.7833,lng:-108.5007,dur:"~7 PM",body:"US-310 down the basin. Real dinner, full fuel, driver swap, littles into pajamas. Staging stop for the night run."},
+   {nm:"NIGHT RUN: Billings → St. Regis",lat:45.6519,lng:-110.7963,dur:"~5.5 hr",body:"Bozeman Pass, Homestake, down the Clark Fork. High beams when the road's yours, 70 not 80, co-pilot on eye-shine — deer/elk worst Bozeman→Missoula. Fuel at Missoula."},
+   {nm:"MT-135 gorge → PARADISE",lat:47.3878,lng:-114.7998,dur:"25 min",body:"Exit 33 at St. Regis, river-loud two-lane in the headlights. Arrive ~1–3 AM. Gate beaten by hours."}
+  ]}
+];
+const HUNTS=[
+ {key:"river",title:"River Day Hunt · Jul 7–8",sub:"Mississippi corridor, Alton to Winona",items:[
+  ["🐉","The Piasa Bird painted on the cliff"],["🚢","A working barge tow (count the barges!)"],["⚙️","A lock & dam"],["🦅","Bald eagle over the river"],["🛶","A paddlewheel boat"],["🚂","A train running the riverbank"],["🐻","A bear-shaped effigy mound"],["🪨","A bluff taller than 40 school buses"],["🌉","A bridge crossing two states at once"],["🏝️","An island mid-river"],["🎣","Somebody fishing from the bank"],["🌽","Iowa corn taller than Ashlee"]]},
+ {key:"plains",title:"Plains & Peaks Hunt · Jul 9–10",sub:"US-14 prairie, Badlands, Bighorns, Montana",items:[
+  ["🛖","Ingalls dugout or a covered wagon"],["🌊","The Missouri crossing at Pierre"],["🏜️","First Badlands spire on the horizon"],["🐕","A prairie dog standing sentry"],["🐏","Bighorn sheep on the Badlands wall"],["💧","A Spearfish Canyon waterfall"],["⭕","The Medicine Wheel's stone spokes"],["🏔️","Snow still on a peak — in July"],["🦌","Pronghorn running the fence line"],["🤠","A real cowboy on horseback"],["🌲","First Montana river braided with islands"],["🪧","The PARADISE town sign — you win"]]}
+];
+const BOARDS=[
+ {key:"sky",title:"Night-Sky Bingo",sub:"Badlands, Thursday night · 20 min for eyes to adjust",night:true,cells:[
+  ["🌌","Milky Way core"],["💫","Shooting star"],["🛰️","Satellite crawling"],["🌟","Big Dipper"],["⭐","North Star"],["🦂","Scorpius + Antares"],["🏹","Sagittarius teapot"],["🔺","Summer Triangle"],["🪐","A planet (no twinkle)"],["🌠","Second shooting star"],["🦉","Night sound you can't name"],["👀","Eye-shine in the grass"],["🌑","Can't see your hand"],["✈️","Red blink of a jet"],["☁️","Milky Way dust lanes"],["🧭","Find east — sunrise side"]]},
+ {key:"critter",title:"Critter Bingo",sub:"All four days · driver's spots count double, eyes on the road",night:false,cells:[
+  ["🦬","Bison"],["🦌","Elk"],["🦅","Bald eagle"],["🐕","Prairie dog"],["🐏","Bighorn sheep"],["🫎","Pronghorn"],["🦃","Wild turkey"],["🦔","Marmot"],["🐴","Horses running"],["🪶","Hawk on a post"],["🦢","Pelican"],["🐍","Anything that slithers"],["🦊","Fox or coyote"],["🐄","Longhorn cattle"],["🦫","Beaver dam"],["🐟","Fish jumping"]]}
+];
+const WXCODE={0:"clear",1:"mostly clear",2:"partly cloudy",3:"overcast",45:"fog",48:"fog",51:"drizzle",53:"drizzle",55:"drizzle",61:"light rain",63:"rain",65:"heavy rain",66:"freezing rain",71:"snow",73:"snow",75:"snow",80:"showers",81:"showers",82:"heavy showers",95:"thunderstorm",96:"t-storm + hail",99:"t-storm + hail"};
+
+/* ============ STORAGE ============ */
+const store={get:k=>{try{return JSON.parse(localStorage.getItem("pr_"+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem("pr_"+k,JSON.stringify(v))}catch(e){}}};
+
+/* ============ NOW BAR ============ */
+const GATE=new Date("2026-07-11T09:00:00-06:00");
+function tick(){
+  const ms=GATE-new Date();
+  const el=document.getElementById("cd");
+  if(ms<=0){el.textContent="GATE OPEN — you made it"}
+  else{const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+    el.textContent=`${d}d ${h}h ${m}m to 9 AM Jul 11`}
+  const today=new Date().toISOString().slice(0,10);
+  const day=DAYS.find(x=>x.date===today);
+  document.getElementById("today-lbl").textContent=day?`Day ${day.n}: ${day.title}`:new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+}
+tick();setInterval(tick,30000);
+
+/* ============ LINKS ============ */
+const nav2=(lat,lng)=>`https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&travelmode=driving`;
+const earth=(lat,lng)=>`https://earth.google.com/web/@${lat},${lng},600a,18000d,35y,0h,45t,0r`;
+const dayRoute=d=>"https://www.google.com/maps/dir/"+d.stops.map(s=>`${s.lat},${s.lng}`).join("/");
+
+/* ============ ROUTE RENDER ============ */
+const todayStr=new Date().toISOString().slice(0,10);
+document.getElementById("days").innerHTML=DAYS.map(d=>`
+ <div class="day ${d.date===todayStr?'today':''}" ${d.n===2?'style="--l:1"':''}>
+  <div class="marker">D${d.n}</div>
+  <div class="day-head"><div class="meta">${d.meta}</div><h2>${d.title}</h2><p>${d.blurb}</p></div>
+  <div class="daybtns">
+    <a class="abtn solid" target="_blank" rel="noopener" href="${dayRoute(d)}">🗺 Open Day ${d.n} route in Google Maps</a>
+  </div>
+  ${d.stops.map((s,i)=>`
+  <div class="stop">
+    <button class="stop-head"><span class="nm">${s.nm}</span><span class="wx" data-wx="${s.lat},${s.lng}"></span><span class="tw">▶</span></button>
+    <div class="stop-body">${s.body}
+      <span class="gps">${s.lat.toFixed(4)}, ${s.lng.toFixed(4)} · ${s.dur}</span>
+      <div class="wxline" data-wxfull="${s.lat},${s.lng}"></div>
+      <div class="acts">
+        <a class="abtn solid" target="_blank" rel="noopener" href="${nav2(s.lat,s.lng)}">▶ Navigate</a>
+        <a class="abtn" target="_blank" rel="noopener" href="${earth(s.lat,s.lng)}">🌍 Earth</a>
+        <a class="abtn dim" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}">📍 Map pin</a>
+      </div>
+    </div>
+  </div>`).join("")}
+  ${d.n===4?'<div class="warn"><b>Night rules:</b> driver swap at Billings + on heavy eyes · eye-shine watch assigned by name · bail-outs: Butte/Missoula beds, 5:30 AM Missoula start still beats the gate.</div>':''}
+ </div>`).join("");
+
+document.querySelectorAll(".stop-head").forEach(h=>h.addEventListener("click",()=>h.parentElement.classList.toggle("open")));
+
+/* ============ WEATHER ============ */
+const WX_ANCHORS=[
+ {n:"Erwin, TN",lat:36.1451,lng:-82.4168},{n:"St. Louis, MO",lat:38.6270,lng:-90.1994},
+ {n:"Winona gorge, MN",lat:44.0500,lng:-91.6393},{n:"De Smet, SD",lat:44.3872,lng:-97.5509},
+ {n:"Badlands / Wall, SD",lat:43.8554,lng:-102.3397},{n:"Medicine Wheel, WY (9,600 ft)",lat:44.8262,lng:-107.9219},
+ {n:"Billings, MT",lat:45.7833,lng:-108.5007},{n:"Paradise, MT",lat:47.3878,lng:-114.7998}
+];
+const wxCache={};
+async function fetchWx(lat,lng){
+  const k=`${lat},${lng}`;
+  if(wxCache[k])return wxCache[k];
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,precipitation,wind_speed_10m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&temperature_unit=fahrenheit&wind_speed_unit=mph&timezone=auto&forecast_days=1`;
+  try{const r=await fetch(u);const j=await r.json();wxCache[k]=j;return j}catch(e){return null}
+}
+function wxSummary(j){
+  if(!j||!j.current)return null;
+  const c=j.current,d=j.daily;
+  return{now:Math.round(c.temperature_2m),code:WXCODE[c.weather_code]||"—",wind:Math.round(c.wind_speed_10m),
+    hi:Math.round(d.temperature_2m_max[0]),lo:Math.round(d.temperature_2m_min[0]),rain:d.precipitation_probability_max[0]};
+}
+async function loadWxTab(){
+  const root=document.getElementById("wx-root");
+  root.innerHTML=WX_ANCHORS.map((a,i)=>`<div class="wxcard"><div class="place"><b>${a.n}</b><span>${a.lat.toFixed(2)}, ${a.lng.toFixed(2)}</span></div><div class="temp" id="wxc${i}">…</div></div>`).join("");
+  WX_ANCHORS.forEach(async(a,i)=>{
+    const s=wxSummary(await fetchWx(a.lat,a.lng));
+    const el=document.getElementById("wxc"+i);
+    el.innerHTML=s?`${s.now}°<small>${s.code} · H ${s.hi}° L ${s.lo}° · rain ${s.rain}% · wind ${s.wind}</small>`:`—<small>offline</small>`;
+  });
+}
+async function loadStopChips(){
+  document.querySelectorAll("[data-wx]").forEach(async el=>{
+    const[lat,lng]=el.dataset.wx.split(",");
+    const s=wxSummary(await fetchWx(+lat,+lng));
+    if(s)el.textContent=`${s.now}°`;
+  });
+  document.querySelectorAll("[data-wxfull]").forEach(async el=>{
+    const[lat,lng]=el.dataset.wxfull.split(",");
+    const s=wxSummary(await fetchWx(+lat,+lng));
+    if(s)el.textContent=`NOW ${s.now}° ${s.code} · today H ${s.hi}° / L ${s.lo}° · rain ${s.rain}% · wind ${s.wind} mph`;
+  });
+}
+loadStopChips();
+document.getElementById("wx-refresh").addEventListener("click",()=>{Object.keys(wxCache).forEach(k=>delete wxCache[k]);loadWxTab();loadStopChips();});
+
+/* ============ TODOS ============ */
+const TODO_GROUPS=["General","Day 1 · Jul 7","Day 2 · Jul 8","Day 3 · Jul 9","Day 4 · Jul 10","Arrival · Paradise"];
+const SEEDS={"General":["Download offline maps for the whole corridor","Check fire restrictions SD/WY/MT (InciWeb)","Fill 7+ gallons water"],
+ "Day 3 · Jul 9":["Fuel at Pierre — thin ahead","Check WYDOT for US-14A status tonight"],
+ "Day 4 · Jul 10":["Full tank + real dinner at Billings","Assign eye-shine watch by name","Top-up fuel at Missoula"]};
+function todoState(){let s=store.get("todos");if(!s){s={};TODO_GROUPS.forEach(g=>s[g]=(SEEDS[g]||[]).map(t=>({t,d:false})));store.set("todos",s)}return s}
+function renderTodos(){
+  const s=todoState(),root=document.getElementById("todo-root");
+  root.innerHTML=TODO_GROUPS.map(g=>`
+   <div class="todo-day"><h3>${g}</h3>
+    <div class="todo-add"><input placeholder="Add to ${g}…" data-g="${g}"><button data-add="${g}">+</button></div>
+    ${(s[g]||[]).map((it,i)=>`<div class="todo-item ${it.d?'done':''}"><input type="checkbox" ${it.d?'checked':''} data-tg="${g}" data-i="${i}"><span>${it.t}</span><button class="del" data-dg="${g}" data-di="${i}">✕</button></div>`).join("")}
+   </div>`).join("");
+}
+document.getElementById("todo-root").addEventListener("click",e=>{
+  const s=todoState();
+  if(e.target.dataset.add!==undefined&&e.target.dataset.add){
+    const inp=document.querySelector(`input[data-g="${e.target.dataset.add}"]`);
+    if(inp.value.trim()){s[e.target.dataset.add].push({t:inp.value.trim(),d:false});store.set("todos",s);renderTodos()}
+  }else if(e.target.dataset.tg){
+    s[e.target.dataset.tg][+e.target.dataset.i].d=e.target.checked;store.set("todos",s);renderTodos();
+  }else if(e.target.dataset.dg){
+    s[e.target.dataset.dg].splice(+e.target.dataset.di,1);store.set("todos",s);renderTodos();
+  }
+});
+document.getElementById("todo-root").addEventListener("keydown",e=>{
+  if(e.key==="Enter"&&e.target.dataset.g){
+    const s=todoState();
+    if(e.target.value.trim()){s[e.target.dataset.g].push({t:e.target.value.trim(),d:false});store.set("todos",s);renderTodos()}
+  }
+});
+renderTodos();
+
+/* ============ HUNTS ============ */
+function renderHunts(){
+  const st=store.get("hunts")||{};
+  document.getElementById("hunt-root").innerHTML=HUNTS.map(h=>`
+   <div class="hunt-group"><h3>${h.title}</h3><div class="hg-sub">${h.sub}</div>
+   <div class="hunt" data-hunt="${h.key}">${h.items.map((it,i)=>`<button class="${(st[h.key]||[])[i]?'found':''}" data-i="${i}"><span class="ic">${it[0]}</span>${it[1]}</button>`).join("")}</div>
+   <div class="hunt-score" data-score="${h.key}"></div></div>`).join("");
+  HUNTS.forEach(h=>updScore(h.key));
+}
+function updScore(key){
+  const g=document.querySelector(`[data-hunt="${key}"]`);
+  const n=g.querySelectorAll(".found").length,t=g.querySelectorAll("button").length;
+  document.querySelector(`[data-score="${key}"]`).textContent=`${n} / ${t} FOUND`+(n===t?" — HUNT COMPLETE 🏆":"");
+}
+document.getElementById("hunt-root").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  b.classList.toggle("found");
+  const key=b.parentElement.dataset.hunt;
+  const st=store.get("hunts")||{};
+  st[key]=[...b.parentElement.querySelectorAll("button")].map(x=>x.classList.contains("found"));
+  store.set("hunts",st);updScore(key);
+});
+renderHunts();
+
+/* ============ BINGO ============ */
+const LINES=[[0,1,2,3],[4,5,6,7],[8,9,10,11],[12,13,14,15],[0,4,8,12],[1,5,9,13],[2,6,10,14],[3,7,11,15],[0,5,10,15],[3,6,9,12]];
+function renderBingo(){
+  const st=store.get("bingo")||{};
+  document.getElementById("bingo-root").innerHTML=BOARDS.map(b=>`
+   <div class="board-wrap"><h3>${b.title}</h3><div class="b-sub">${b.sub}</div>
+   <div class="bingo ${b.night?'night':''}" data-board="${b.key}">${b.cells.map((c,i)=>`<button class="${(st[b.key]||[])[i]?'hit':''}"><span class="ic">${c[0]}</span>${c[1]}</button>`).join("")}</div>
+   <div class="bingo-msg" data-msg="${b.key}"></div></div>`).join("");
+  BOARDS.forEach(b=>updBingo(b.key));
+}
+function updBingo(key){
+  const cells=[...document.querySelector(`[data-board="${key}"]`).querySelectorAll("button")];
+  const wins=LINES.filter(l=>l.every(i=>cells[i].classList.contains("hit"))).length;
+  document.querySelector(`[data-msg="${key}"]`).textContent=wins>=2?`${wins} BINGOS — legendary.`:wins===1?"BINGO! Winner picks the snack stop.":"";
+}
+document.getElementById("bingo-root").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  b.classList.toggle("hit");
+  const key=b.parentElement.dataset.board;
+  const st=store.get("bingo")||{};
+  st[key]=[...b.parentElement.querySelectorAll("button")].map(x=>x.classList.contains("hit"));
+  store.set("bingo",st);updBingo(key);
+});
+renderBingo();
+
+/* ============ LOG PERSISTENCE ============ */
+document.querySelectorAll("#logt [contenteditable]").forEach(td=>{
+  const saved=store.get("log_"+td.dataset.k);
+  if(saved)td.textContent=saved;
+  td.addEventListener("blur",()=>store.set("log_"+td.dataset.k,td.textContent));
+});
+
+/* ============ TABS ============ */
+document.getElementById("nav").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  document.querySelectorAll("#nav button").forEach(x=>x.classList.toggle("on",x===b));
+  document.querySelectorAll("main > section").forEach(s=>s.classList.toggle("on",s.id===b.dataset.t));
+  if(b.dataset.t==="wx")loadWxTab();
+  window.scrollTo({top:0});
+});
+</script>
+</body>
+</html>
